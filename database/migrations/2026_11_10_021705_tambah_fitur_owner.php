@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
 {
     Schema::table('users', function (Blueprint $table) {
-        $table->boolean('is_langganan')->default(false)->after('role');
+        $table->boolean('is_langganan')->default(false);
     });
 
     Schema::table('products', function (Blueprint $table) {

@@ -18,17 +18,19 @@
         </div>
         <div class="row justify-content-center g-4">
           @foreach ([
-            ['pelanggan', 'Pelanggan', 'ti-user', 'Lihat produk dan pesanan kamu.'],
-            ['kasir', 'Kasir', 'ti-cash-register', 'Layani transaksi penjualan.'],
-            ['owner', 'Owner', 'ti-building-store', 'Pantau toko, produk, dan pengguna.'],
-          ] as [$role, $label, $icon, $desc])
-            <div class="col-lg-3 col-md-4 col-sm-6">
+            ['pelanggan', 'ti-user', 'Lihat katalog, pesan barang, dan cek bon Anda.'],
+            ['kasir', 'ti-cash-register', 'Catat pesanan, nota, dan pembayaran.'],
+            ['owner', 'ti-building-store', 'Pantau harga, stok, bon, dan laporan toko.'],
+            ['gudang', 'ti-clipboard-check', 'Siapkan barang dan hitung stok gudang.'],
+            ['sopir', 'ti-truck', 'Lihat tujuan antar dan konfirmasi penerimaan.'],
+          ] as [$role, $icon, $desc])
+            <div class="col-xl-4 col-md-6">
               <a href="{{ route('login', $role) }}" class="card card-lg h-100 text-decoration-none text-center">
                 <div class="card-body py-6">
                   <div class="mb-3"><i class="ti {{ $icon }} fs-1 text-primary"></i></div>
-                  <h4 class="mb-1">{{ $label }}</h4>
+                  <h4 class="mb-1">{{ \App\Models\User::ROLE_LABELS[$role] }}</h4>
                   <p class="text-secondary mb-0 small">{{ $desc }}</p>
-                  <span class="btn btn-primary mt-4">Masuk sebagai {{ $label }}</span>
+                  <span class="btn btn-primary mt-4">Masuk sebagai {{ \App\Models\User::ROLE_LABELS[$role] }}</span>
                 </div>
               </a>
             </div>

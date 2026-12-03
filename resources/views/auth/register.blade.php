@@ -38,6 +38,22 @@
                       @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-3">
+                      <label for="telepon" class="form-label">No. telepon / WhatsApp</label>
+                      <input type="text" name="telepon" id="telepon" value="{{ old('telepon') }}" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                      <label for="wilayah" class="form-label">Lokasi pengantaran</label>
+                      <select name="wilayah" id="wilayah" class="form-select" required>
+                        @foreach (\App\Models\Order::WILAYAH as $k => $v)
+                          <option value="{{ $k }}" @selected(old('wilayah', 'dalam_kota') === $k)>{{ $v }}</option>
+                        @endforeach
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label for="alamat" class="form-label">Alamat (opsional)</label>
+                      <textarea name="alamat" id="alamat" rows="2" class="form-control">{{ old('alamat') }}</textarea>
+                    </div>
+                    <div class="mb-3">
                       <label for="password" class="form-label">Password (min. 8 karakter)</label>
                       <div class="password-field position-relative">
                         <input type="password" name="password" id="password"

@@ -2,45 +2,83 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Order;
-use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
+/**
+ * Data pelanggan untuk kasir dan pemilik. Pelanggan telepon tanpa akun juga dicatat di sini.
+ * Hanya pemilik yang boleh menetapkan status langganan (harga langganan dan bon).
+ */
 class PelangganController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('owner.pelanggan.index', [
-            'pelanggan' => User::where('role', User::ROLE_PELANGGAN)->withCount('orders')->latest()->get(),
+        $pelanggan = Customer::withCount('orders')
+            ->when($request->query('q'), fn ($q, $kata) => $q->where(function ($w) use ($kata) {
+                $w->where('nama', 'like', "%{$kata}%")->orWhere('telepon', 'like', "%{$kata}%");
+            }))
+            ->orderBy('nama')->get();
+
+        return view('staf.pelanggan.index', ['pelanggan' => $pelanggan]);
+    }
+
+    public function create()
+    {
+        return view('staf.pelanggan.form', ['customer' => new Customer(['wilayah' => 'dalam_kota'])]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+        $data['is_langganan'] = $request->user()->isOwner() && $request->boolean('is_langganan');
+        $customer = Customer::create($data);
+
+        return redirect()->route('staf.pelanggan.show', $customer)->with('success', 'Pelanggan ditambahkan.');
+    }
+
+    public function show(Customer $customer)
+    {
+        return view('staf.pelanggan.show', [
+            'customer' => $customer,
+            'orders' => $customer->orders()->latest()->get(),
+            'saldoBon' => $customer->saldoBon(),
         ]);
     }
 
-    public function show(User $user)
+    public function edit(Customer $customer)
     {
-        abort_unless($user->role === User::ROLE_PELANGGAN, 404);
-
-        return view('owner.pelanggan.show', [
-            'pelanggan' => $user,
-            'orders' => $user->orders()->with('product')->latest()->get(),
-        ]);
+        return view('staf.pelanggan.form', ['customer' => $customer]);
     }
 
-    public function toggleLangganan(User $user)
+    public function update(Request $request, Customer $customer)
     {
-        abort_unless($user->role === User::ROLE_PELANGGAN, 404);
-
-        $user->is_langganan = ! $user->is_langganan;
-        $user->save();
-
-        return back()->with('success', $user->is_langganan ? 'Pelanggan dijadikan langganan.' : 'Status langganan dicabut.');
-    }
-
-    // Owner menerima pesanan -> status di sisi pelanggan jadi "Sudah Dikemas"
-    public function terimaPesanan(Order $order)
-    {
-        if ($order->status === 'dalam_pesanan') {
-            $order->update(['status' => 'sudah_dikemas']);
+        $data = $this->validated($request);
+        if ($request->user()->isOwner()) {
+            $data['is_langganan'] = $request->boolean('is_langganan');
         }
+        $customer->update($data);
 
-        return back()->with('success', 'Pesanan diterima dan ditandai sudah dikemas.');
+        return redirect()->route('staf.pelanggan.show', $customer)->with('success', 'Data pelanggan diperbarui.');
+    }
+
+    public function toggleLangganan(Customer $customer)
+    {
+        $customer->is_langganan = ! $customer->is_langganan;
+        $customer->save();
+
+        return back()->with('success', $customer->is_langganan ? 'Pelanggan dijadikan langganan.' : 'Status langganan dicabut.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'telepon' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'wilayah' => ['required', Rule::in(array_keys(Order::WILAYAH))],
+            'kota' => ['nullable', 'string', 'max:100'],
+        ]);
     }
 }

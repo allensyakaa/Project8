@@ -1,5 +1,5 @@
 @php
-  $labels = ['pelanggan' => 'Pelanggan', 'kasir' => 'Kasir', 'owner' => 'Owner'];
+  $labels = \App\Models\User::ROLE_LABELS;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -23,7 +23,7 @@
                 @if ($role === 'pelanggan')
                   <p class="mb-0">Belum punya akun? <a href="{{ route('register') }}" class="text-primary">Daftar di sini</a></p>
                 @else
-                  <p class="mb-0">Akun {{ strtolower($labels[$role]) }} dibuat oleh pemilik toko.</p>
+                  <p class="mb-0">{{ $role === 'owner' ? 'Akun pemilik disiapkan oleh pengembang sistem.' : 'Akun '.strtolower($labels[$role]).' dibuat oleh pemilik toko.' }}</p>
                 @endif
               </div>
             </div>

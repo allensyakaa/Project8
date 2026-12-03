@@ -74,10 +74,10 @@
                     <div>
                       <h4 class="mb-0 fs-5">{{ auth()->user()->name }}</h4>
                       <p class="mb-0 small text-secondary">{{ auth()->user()->email }}</p>
-                      <span class="badge bg-primary text-capitalize mt-1">{{ auth()->user()->role }}</span>
-                      @if (auth()->user()->is_langganan)
+                      <span class="badge bg-primary mt-1">{{ auth()->user()->roleLabel() }}</span>
+                      @if (auth()->user()->customer?->is_langganan)
                         <span class="badge bg-warning text-dark">⭐ Pelanggan Langganan</span>
-                        @endif
+                      @endif
                     </div>
                   </div>
                   <div class="p-3">
@@ -96,8 +96,27 @@
 
         {{-- Isi halaman --}}
         <div class="custom-container">
-            @if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
+        @unless (request()->routeIs('*.dashboard'))
+        <a href="{{ url()->previous() }}"
+            onclick="if (history.length > 1) { event.preventDefault(); history.back(); }"
+            class="btn btn-light btn-sm mb-4">
+            <i class="ti ti-arrow-left"></i> Kembali
+        </a>
+        @endunless
+          @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+          @endif
+          @if (session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+          @endif
+          @if ($errors->any())
+            <div class="alert alert-danger">
+              <ul class="mb-0 ps-3">
+                @foreach ($errors->all() as $pesan)
+                  <li>{{ $pesan }}</li>
+                @endforeach
+              </ul>
+            </div>
           @endif
           @yield('content')
         </div>
@@ -106,5 +125,6 @@
 
     @include('partials.scripts')
     <script src="{{ asset('assets/js/vendors/sidebarnav.js') }}"></script>
+    @stack('scripts')
   </body>
 </html>
